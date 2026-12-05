@@ -1,0 +1,55 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { PrismaModule } from './prisma/prisma.module';
+import { AuthModule } from './auth/auth.module';
+import { UsersModule } from './users/users.module';
+import { ProjectsModule } from './projects/projects.module';
+import { RevisionsModule } from './revisions/revisions.module';
+import { NodesModule } from './nodes/nodes.module';
+import { ItemsModule } from './items/items.module';
+import { SuppliersModule } from './suppliers/suppliers.module';
+import { WavesModule } from './waves/waves.module';
+import { PurchaseOrdersModule } from './purchase-orders/purchase-orders.module';
+import { QuotationsModule } from './quotations/quotations.module';
+import { ProductionPlansModule } from './production-plans/production-plans.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { DefectsModule } from './defects/defects.module';
+import { ImportModule } from './import/import.module';
+
+@Module({
+  imports: [
+    // Config
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: '.env',
+    }),
+
+    // Database
+    PrismaModule,
+
+    // Auth & Users
+    AuthModule,
+    UsersModule,
+
+    // Core entities
+    ProjectsModule,
+    RevisionsModule,
+    NodesModule,
+    ItemsModule,
+
+    // Procurement
+    SuppliersModule,
+    WavesModule,
+    PurchaseOrdersModule,
+    QuotationsModule,
+
+    // Production
+    ProductionPlansModule,
+
+    // Support
+    NotificationsModule,
+    DefectsModule,
+    ImportModule,
+  ],
+})
+export class AppModule {}
