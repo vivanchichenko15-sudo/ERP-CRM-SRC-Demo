@@ -1,0 +1,402 @@
+// Prisma Schema для Robotics ERP
+// Документация: https://www.prisma.io/docs/concepts/components/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// ОСНОВНЫЕ СУЩНОСТИ
+// ============================================
+
+model Project {
+  id          String   @id @default(uuid())
+  name        String   @db.VarChar(200)
+  code        String   @unique @db.VarChar(50)
+  description String?
+  status      String   @default("active") @db.VarChar(50)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  revisions       Revision[]
+  nodes           Node[]
+  waves           Wave[]
+  purchaseOrders  PurchaseOrder[]
+  productionPlans ProductionPlan[]
+
+  @@map("projects")
+}
+
+model Revision {
+  id             String   @id @default(uuid())
+  projectId      String   @map("project_id")
+  revisionNumber Int      @map("revision_number")
+  specFilePath   String?  @map("spec_file_path")
+  specFileName   String?  @map("spec_file_name") @db.VarChar(500)
+  importDate     DateTime @default(now()) @map("import_date")
+  isActive       Boolean  @default(true) @map("is_active")
+  notes          String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  // Relations
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  items   Item[]
+  waves   Wave[]
+
+  @@unique([projectId, revisionNumber])
+  @@map("revisions")
+}
+
+model Node {
+  id                 String   @id @default(uuid())
+  projectId          String   @map("project_id")
+  name               String   @db.VarChar(200)
+  code               String?  @db.VarChar(100)
+  description        String?
+  assemblyStartDate  DateTime? @map("assembly_start_date") @db.Date
+  assemblyEndDate    DateTime? @map("assembly_end_date") @db.Date
+  bufferDays         Int      @default(7) @map("buffer_days")
+  status             String   @default("planning") @db.VarChar(50)
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  nodeItems      NodeItem[]
+  purchaseOrders PurchaseOrder[]
+
+  @@map("nodes")
+}
+
+model Item {
+  id            String   @id @default(uuid())
+  revisionId    String   @map("revision_id")
+  decimalNumber String   @map("decimal_number") @db.VarChar(100)
+  name          String   @db.VarChar(500)
+  revision      Int      @default(0)
+  material      String?  @db.VarChar(200)
+  finish        String?  @db.VarChar(200)
+  weight        Decimal? @db.Decimal(10, 3)
+  length        Decimal? @db.Decimal(10, 3)
+  width         Decimal? @db.Decimal(10, 3)
+  height        Decimal? @db.Decimal(10, 3)
+  itemType      String?  @map("item_type") @db.VarChar(50)
+  isAssembly    Boolean  @default(false) @map("is_assembly")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  // Relations
+  revision       Revision     @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  nodeItems      NodeItem[]
+  purchaseOrders PurchaseOrder[]
+  quotationItems QuotationItem[]
+
+  @@unique([revisionId, decimalNumber])
+  @@map("items")
+}
+
+model NodeItem {
+  id              String @id @default(uuid())
+  nodeId          String @map("node_id")
+  itemId          String @map("item_id")
+  quantityPerNode Int    @default(1) @map("quantity_per_node")
+  totalQuantity   Int    @map("total_quantity")
+
+  // Relations
+  node Node @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([nodeId, itemId])
+  @@map("node_items")
+}
+
+// ============================================
+// ЗАКУПКИ
+// ============================================
+
+model Supplier {
+  id            String   @id @default(uuid())
+  name          String   @db.VarChar(300)
+  inn           String?  @db.VarChar(20)
+  contactPerson String?  @map("contact_person") @db.VarChar(200)
+  email         String?  @db.VarChar(200)
+  phone         String?  @db.VarChar(50)
+  address       String?
+  rating        Decimal? @db.Decimal(3, 2)
+  isVerified    Boolean  @default(false) @map("is_verified")
+  notes         String?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  quotations     Quotation[]
+  purchaseOrders PurchaseOrder[]
+
+  @@map("suppliers")
+}
+
+model Wave {
+  id           String   @id @default(uuid())
+  projectId    String   @map("project_id")
+  revisionId   String   @map("revision_id")
+  waveNumber   Int      @map("wave_number")
+  waveDate     DateTime @map("wave_date") @db.Date
+  waveType     String?  @map("wave_type") @db.VarChar(50)
+  totalKits    Int      @map("total_kits")
+  status       String   @default("planning") @db.VarChar(50)
+  notes        String?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  // Relations
+  project        Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  revision       Revision        @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  purchaseOrders PurchaseOrder[]
+  quotations     Quotation[]
+
+  @@unique([projectId, revisionId, waveNumber])
+  @@map("waves")
+}
+
+model PurchaseOrder {
+  id   String @id @default(uuid())
+
+  // Связи
+  projectId String @map("project_id")
+  nodeId    String? @map("node_id")
+  waveId    String? @map("wave_id")
+  supplierId String? @map("supplier_id")
+  itemId    String? @map("item_id")
+
+  // Основная информация
+  orderNumber   String?  @map("order_number") @db.VarChar(100)
+  orderType     String   @map("order_type") @db.VarChar(50)
+  itemName      String   @map("item_name") @db.VarChar(500)
+  decimalNumber String?  @map("decimal_number") @db.VarChar(100)
+  quantity      Int
+  unitPrice     Decimal? @map("unit_price") @db.Decimal(15, 2)
+  totalPrice    Decimal? @map("total_price") @db.Decimal(15, 2)
+  currency      String   @default("RUB") @db.VarChar(10)
+
+  // Статусы
+  procurementStatus String @default("initiative") @map("procurement_status") @db.VarChar(50)
+  productionStatus  String? @map("production_status") @db.VarChar(50)
+  deliveryStatus    String? @map("delivery_status") @db.VarChar(50)
+  paymentStatus     String @default("not_paid") @map("payment_status") @db.VarChar(50)
+
+  // Даты
+  initiativeDate         DateTime? @map("initiative_date") @db.Date
+  preparationDate        DateTime? @map("preparation_date") @db.Date
+  quotationDate          DateTime? @map("quotation_date") @db.Date
+  approvalDate           DateTime? @map("approval_date") @db.Date
+  launchDate             DateTime? @map("launch_date") @db.Date
+  contractDate           DateTime? @map("contract_date") @db.Date
+  productionStartDate    DateTime? @map("production_start_date") @db.Date
+  planDeliveryDate       DateTime? @map("plan_delivery_date") @db.Date
+  factDeliveryDate       DateTime? @map("fact_delivery_date") @db.Date
+  warehouseAcceptanceDate DateTime? @map("warehouse_acceptance_date") @db.Date
+
+  // Дополнительная информация
+  quotationNumber String? @map("quotation_number") @db.VarChar(100)
+  contractNumber  String? @map("contract_number") @db.VarChar(100)
+  trackingNumber  String? @map("tracking_number") @db.VarChar(200)
+  paymentTerms    String? @map("payment_terms") @db.VarChar(200)
+  deliveryTerms   String? @map("delivery_terms") @db.VarChar(200)
+  notes           String?
+
+  // Метаданные
+  initiatedBy      String? @map("initiated_by")
+  responsibleUserId String? @map("responsible_user_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  project  Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  node     Node?     @relation(fields: [nodeId], references: [id], onDelete: SetNull)
+  wave     Wave?     @relation(fields: [waveId], references: [id], onDelete: SetNull)
+  supplier Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  item     Item?     @relation(fields: [itemId], references: [id], onDelete: SetNull)
+
+  @@index([projectId])
+  @@index([nodeId])
+  @@index([supplierId])
+  @@index([procurementStatus])
+  @@index([planDeliveryDate])
+  @@index([factDeliveryDate])
+  @@map("purchase_orders")
+}
+
+model Quotation {
+  id              String   @id @default(uuid())
+  supplierId      String   @map("supplier_id")
+  waveId          String?  @map("wave_id")
+  quotationNumber String   @map("quotation_number") @db.VarChar(100)
+  quotationDate   DateTime @map("quotation_date") @db.Date
+  validUntil      DateTime? @map("valid_until") @db.Date
+  totalAmount     Decimal? @map("total_amount") @db.Decimal(15, 2)
+  currency        String   @default("USD") @db.VarChar(10)
+  deliveryDays    Int?     @map("delivery_days")
+  filePath        String?  @map("file_path")
+  status          String   @default("received") @db.VarChar(50)
+  notes           String?
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  supplier Supplier        @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  wave     Wave?           @relation(fields: [waveId], references: [id], onDelete: SetNull)
+  items    QuotationItem[]
+
+  @@map("quotations")
+}
+
+model QuotationItem {
+  id               String   @id @default(uuid())
+  quotationId      String   @map("quotation_id")
+  itemId           String?  @map("item_id")
+  decimalNumber    String?  @map("decimal_number") @db.VarChar(100)
+  itemName         String   @map("item_name") @db.VarChar(500)
+  process          String?  @db.VarChar(200)
+  material         String?  @db.VarChar(200)
+  finish           String?  @db.VarChar(200)
+  unitCost         Decimal? @map("unit_cost") @db.Decimal(15, 2)
+  quantity         Int?
+  extendedTotal    Decimal? @map("extended_total") @db.Decimal(15, 2)
+  remarks          String?
+  matchesPartList  Boolean  @default(false) @map("matches_part_list")
+  differences      String?
+
+  // Relations
+  quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  item      Item?     @relation(fields: [itemId], references: [id], onDelete: SetNull)
+
+  @@map("quotation_items")
+}
+
+// ============================================
+// ПРОИЗВОДСТВО
+// ============================================
+
+model ProductionPlan {
+  id              String   @id @default(uuid())
+  projectId       String   @map("project_id")
+  planQuarter     String?  @map("plan_quarter") @db.VarChar(10)
+  targetQuantity  Int      @map("target_quantity")
+  monthlyTargets  Json?    @map("monthly_targets")
+  startDate       DateTime? @map("start_date") @db.Date
+  endDate         DateTime? @map("end_date") @db.Date
+  flexibilityDays Int      @default(30) @map("flexibility_days")
+  approvedBy      String?  @map("approved_by")
+  approvedAt      DateTime? @map("approved_at")
+  status          String   @default("draft") @db.VarChar(50)
+  notes           String?
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("production_plans")
+}
+
+// ============================================
+// ПОЛЬЗОВАТЕЛИ И БЕЗОПАСНОСТЬ
+// ============================================
+
+model User {
+  id         String   @id @default(uuid())
+  email      String   @unique @db.VarChar(200)
+  googleId   String?  @unique @map("google_id") @db.VarChar(200)
+  firstName  String?  @map("first_name") @db.VarChar(100)
+  lastName   String?  @map("last_name") @db.VarChar(100)
+  role       String   @db.VarChar(50)
+  isActive   Boolean  @default(true) @map("is_active")
+  isApproved Boolean  @default(false) @map("is_approved")
+  avatarUrl  String?  @map("avatar_url")
+  lastLogin  DateTime? @map("last_login")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  type        String   @db.VarChar(50)
+  priority    String   @default("medium") @db.VarChar(20)
+  title       String   @db.VarChar(300)
+  message     String
+  entityType  String?  @map("entity_type") @db.VarChar(50)
+  entityId    String?  @map("entity_id")
+  isRead      Boolean  @default(false) @map("is_read")
+  readAt      DateTime? @map("read_at")
+  sentEmail   Boolean  @default(false) @map("sent_email")
+  sentEmailAt DateTime? @map("sent_email_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+model ChangeLog {
+  id         String   @id @default(uuid())
+  userId     String?  @map("user_id")
+  entityType String   @map("entity_type") @db.VarChar(50)
+  entityId   String   @map("entity_id")
+  action     String   @db.VarChar(50)
+  fieldName  String?  @map("field_name") @db.VarChar(100)
+  oldValue   String?  @map("old_value")
+  newValue   String?  @map("new_value")
+  comment    String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@index([createdAt(sort: Desc)])
+  @@map("change_log")
+}
+
+model Defect {
+  id          String   @id @default(uuid())
+  entityType  String   @map("entity_type") @db.VarChar(50)
+  entityId    String   @map("entity_id")
+  defectType  String   @map("defect_type") @db.VarChar(100)
+  severity    String   @default("medium") @db.VarChar(20)
+  description String?
+  isResolved  Boolean  @default(false) @map("is_resolved")
+  resolvedAt  DateTime? @map("resolved_at")
+  resolvedBy  String?  @map("resolved_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@index([isResolved])
+  @@map("defects")
+}
+
+model Attachment {
+  id         String   @id @default(uuid())
+  entityType String   @map("entity_type") @db.VarChar(50)
+  entityId   String   @map("entity_id")
+  fileName   String   @map("file_name") @db.VarChar(500)
+  filePath   String   @map("file_path")
+  fileSize   BigInt?  @map("file_size")
+  mimeType   String?  @map("mime_type") @db.VarChar(100)
+  uploadedBy String?  @map("uploaded_by")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@map("attachments")
+}
