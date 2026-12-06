@@ -1,6 +1,6 @@
-import { Controller, Get, UseGuards, Req, Res } from '@nestjs/common';
+import { Controller, Post, Get, Body, UseGuards, Req } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 
 @ApiTags('auth')
@@ -8,34 +8,31 @@ import { AuthService } from './auth.service';
 export class AuthController {
   constructor(private authService: AuthService) {}
 
-  @Get('google')
-  @UseGuards(AuthGuard('google'))
-  @ApiOperation({ summary: 'Начать Google OAuth аутентификацию' })
-  async googleAuth() {
-    // Guard redirects to Google
+  @Post('register')
+  @ApiOperation({ summary: 'Регистрация нового пользователя' })
+  @ApiResponse({ status: 201, description: 'Пользователь зарегистрирован' })
+  async register(
+    @Body() body: { email: string; password: string; firstName: string; lastName: string; role?: string }
+  ) {
+    return this.authService.register(
+      body.email,
+      body.password,
+      body.firstName,
+      body.lastName,
+      body.role
+    );
   }
 
-  @Get('google/callback')
-  @UseGuards(AuthGuard('google'))
-  @ApiOperation({ summary: 'Google OAuth callback' })
-  @ApiResponse({ status: 302, description: 'Redirect to frontend with token' })
-  async googleAuthCallback(@Req() req, @Res() res) {
-    const { access_token, user } = await this.authService.login(req.user);
-
-    // Redirect to frontend with token
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
-    
-    if (!user.isApproved) {
-      // Пользователь не подтвержден админом
-      res.redirect(`${frontendUrl}/auth/pending?email=${user.email}`);
-      return;
-    }
-
-    res.redirect(`${frontendUrl}/auth/callback?token=${access_token}`);
+  @Post('login')
+  @ApiOperation({ summary: 'Вход в систему' })
+  @ApiResponse({ status: 200, description: 'Успешный вход' })
+  async login(@Body() body: { email: string; password: string }) {
+    return this.authService.login(body.email, body.password);
   }
 
   @Get('me')
   @UseGuards(AuthGuard('jwt'))
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Получить текущего пользователя' })
   @ApiResponse({ status: 200, description: 'Текущий пользователь' })
   async getProfile(@Req() req) {
