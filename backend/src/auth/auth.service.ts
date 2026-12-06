@@ -1,14 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
-
-export interface GoogleUser {
-  googleId: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  avatarUrl?: string;
-}
+import * as bcrypt from 'bcrypt';
 
 export interface JwtPayload {
   sub: string;
@@ -23,41 +16,57 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async validateGoogleUser(googleUser: GoogleUser) {
-    // Найти или создать пользователя
-    let user = await this.prisma.user.findUnique({
-      where: { googleId: googleUser.googleId },
+  async register(email: string, password: string, firstName: string, lastName: string, role: string = 'procurement_specialist') {
+    // Проверить, существует ли пользователь
+    const existingUser = await this.prisma.user.findUnique({
+      where: { email },
+    });
+
+    if (existingUser) {
+      throw new UnauthorizedException('Пользователь с таким email уже существует');
+    }
+
+    // Хэшировать пароль
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // Создать пользователя
+    const user = await this.prisma.user.create({
+      data: {
+        email,
+        password: hashedPassword,
+        firstName,
+        lastName,
+        role,
+        isApproved: false, // Требует подтверждения админом
+      },
+    });
+
+    return {
+      message: 'Пользователь зарегистрирован. Ожидайте подтверждения администратора.',
+      userId: user.id,
+    };
+  }
+
+  async login(email: string, password: string) {
+    // Найти пользователя
+    const user = await this.prisma.user.findUnique({
+      where: { email },
     });
 
     if (!user) {
-      // Проверить, есть ли пользователь с таким email
-      user = await this.prisma.user.findUnique({
-        where: { email: googleUser.email },
-      });
+      throw new UnauthorizedException('Неверный email или пароль');
+    }
 
-      if (user) {
-        // Обновить существующего пользователя
-        user = await this.prisma.user.update({
-          where: { id: user.id },
-          data: {
-            googleId: googleUser.googleId,
-            avatarUrl: googleUser.avatarUrl,
-          },
-        });
-      } else {
-        // Создать нового пользователя (требует подтверждения админом)
-        user = await this.prisma.user.create({
-          data: {
-            googleId: googleUser.googleId,
-            email: googleUser.email,
-            firstName: googleUser.firstName,
-            lastName: googleUser.lastName,
-            avatarUrl: googleUser.avatarUrl,
-            role: 'procurement_specialist', // По умолчанию
-            isApproved: false, // Требует подтверждения
-          },
-        });
-      }
+    // Проверить пароль
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Неверный email или пароль');
+    }
+
+    // Проверить, подтвержден ли пользователь
+    if (!user.isApproved) {
+      throw new UnauthorizedException('Ваш аккаунт не подтвержден администратором');
     }
 
     // Обновить lastLogin
@@ -66,10 +75,7 @@ export class AuthService {
       data: { lastLogin: new Date() },
     });
 
-    return user;
-  }
-
-  async login(user: any) {
+    // Создать JWT токен
     const payload: JwtPayload = {
       sub: user.id,
       email: user.email,
@@ -85,7 +91,6 @@ export class AuthService {
         lastName: user.lastName,
         role: user.role,
         isApproved: user.isApproved,
-        avatarUrl: user.avatarUrl,
       },
     };
   }

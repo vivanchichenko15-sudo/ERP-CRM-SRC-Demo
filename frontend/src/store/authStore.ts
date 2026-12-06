@@ -9,7 +9,6 @@ interface User {
   lastName: string
   role: string
   isApproved: boolean
-  avatarUrl?: string
 }
 
 interface AuthState {
@@ -36,13 +35,15 @@ export const useAuthStore = create<AuthState>()(
       logout: () => {
         set({ user: null, token: null, isLoading: false })
         delete api.defaults.headers.common['Authorization']
+        localStorage.removeItem('auth-storage')
+        window.location.href = '/login'
       },
 
       checkAuth: async () => {
         try {
-          const token = localStorage.getItem('auth-storage')
-          if (token) {
-            const parsed = JSON.parse(token)
+          const stored = localStorage.getItem('auth-storage')
+          if (stored) {
+            const parsed = JSON.parse(stored)
             if (parsed.state.token) {
               api.defaults.headers.common['Authorization'] = `Bearer ${parsed.state.token}`
               const response = await api.get('/api/auth/me')
@@ -55,6 +56,7 @@ export const useAuthStore = create<AuthState>()(
           }
         } catch (error) {
           set({ user: null, token: null, isLoading: false })
+          localStorage.removeItem('auth-storage')
         }
       },
     }),
