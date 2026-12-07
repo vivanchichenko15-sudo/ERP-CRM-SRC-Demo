@@ -91,7 +91,7 @@ model Item {
   createdAt     DateTime @default(now()) @map("created_at")
 
   // Relations
-  revision       Revision     @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  revisionRef    Revision     @relation(fields: [revisionId], references: [id], onDelete: Cascade)
   nodeItems      NodeItem[]
   purchaseOrders PurchaseOrder[]
   quotationItems QuotationItem[]
