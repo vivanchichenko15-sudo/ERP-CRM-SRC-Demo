@@ -7,8 +7,8 @@ async function main() {
   console.log('🔑 Изменение пароля администратора...');
 
   // Генерируем новый хэш пароля
-  const newPassword = 'Admin@2026Secure!'; // Измените на свой пароль
-  const hashedPassword = await bcrypt.hash(newPassword, 10);
+  const newPassword = 'Admin@2026Secure!'; // Измените на свой пароль (минимум 12 символов, заглавные, строчные, цифры, спецсимволы)
+  const hashedPassword = await bcrypt.hash(newPassword, 12);
 
   // Обновляем пароль в базе данных
   await prisma.user.update({

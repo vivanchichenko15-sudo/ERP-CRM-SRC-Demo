@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
@@ -23,6 +24,12 @@ import { ImportModule } from './import/import.module';
       isGlobal: true,
       envFilePath: '.env',
     }),
+
+    // Rate Limiting (защита от brute-force атак)
+    ThrottlerModule.forRoot([{
+      ttl: 60000, // 1 минута
+      limit: 100, // 100 запросов в минуту
+    }]),
 
     // Database
     PrismaModule,
