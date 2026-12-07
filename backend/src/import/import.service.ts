@@ -24,7 +24,7 @@ export class ImportService {
   async importFromExcel(projectId: string, fileBuffer: Buffer) {
     try {
       const workbook = new ExcelJS.Workbook();
-      await workbook.xlsx.load(fileBuffer);
+      await workbook.xlsx.load(fileBuffer as any);
 
       const worksheet = workbook.worksheets[0];
       if (!worksheet) {
@@ -60,7 +60,7 @@ export class ImportService {
       }
 
       // Создание элементов
-      const createdItems = [];
+      const createdItems: any[] = [];
       for (const item of items) {
         const createdItem = await this.prisma.item.create({
           data: {
