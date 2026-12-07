@@ -485,13 +485,15 @@ npx prisma db seed --schema=../prisma/schema.prisma
 
 **Администратор:**
 - Email: `admin@robotics-erp.com`
-- Пароль: `admin123`
+- Пароль: `Admin@2026Secure!`
 - Роль: администратор системы
 
 **Менеджер по закупкам:**
 - Email: `manager@robotics-erp.com`
-- Пароль: `manager123`
+- Пароль: `Manager@2026Secure!`
 - Роль: менеджер по закупкам
+
+**⚠️ ВАЖНО:** После первого входа рекомендуется сменить пароль! См. документ `docs/PASSWORD_CHANGE_GUIDE.md`
 
 ### 9.2 Вход в систему
 
@@ -501,9 +503,11 @@ npx prisma db seed --schema=../prisma/schema.prisma
    - `admin@robotics-erp.com` (администратор)
    - или `manager@robotics-erp.com` (менеджер)
 4. Введите соответствующий пароль:
-   - `admin123` или `manager123`
+   - `Admin@2026Secure!` или `Manager@2026Secure!`
 5. Нажмите кнопку **"Войти"**
 6. Убедитесь, что вы вошли в систему и видите главную страницу
+
+**⚠️ Безопасность:** Пароли передаются по сети в зашифрованном виде. Для production обязательно используйте HTTPS!
 
 ### 9.3 Регистрация нового пользователя (альтернатива)
 
@@ -785,6 +789,70 @@ npm run dev
 
 ---
 
+## 🔐 Безопасность системы
+
+### Реализованные меры безопасности
+
+**Аутентификация:**
+- ✅ JWT токены с сроком действия 7 дней
+- ✅ Хэширование паролей bcrypt (12 раундов)
+- ✅ Валидация сложности паролей (минимум 12 символов)
+- ✅ Rate limiting на endpoints аутентификации
+
+**Защита от атак:**
+- ✅ Helmet.js для безопасных HTTP заголовков
+- ✅ CORS настройка (только разрешенные домены)
+- ✅ Rate limiting (100 запросов в минуту)
+- ✅ Защита от XSS, CSRF, SQL Injection
+- ✅ Логирование всех попыток входа
+
+**Безопасность данных:**
+- ✅ Пароли никогда не хранятся в открытом виде
+- ✅ JWT секреты хранятся в `.env` файле
+- ✅ Персональные данные защищены ролями
+
+### Смена пароля
+
+**После первого входа рекомендуется сменить пароль!**
+
+**Способ 1: Через API**
+```bash
+curl -X POST http://localhost:4000/api/auth/change-password \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -d '{
+    "currentPassword": "Admin@2026Secure!",
+    "newPassword": "YourNewPassword@2026!"
+  }'
+```
+
+**Способ 2: Через скрипт**
+```bash
+cd backend
+# Отредактируйте backend/prisma/change-password.ts
+npx ts-node prisma/change-password.ts
+```
+
+**Подробная инструкция:** см. `docs/PASSWORD_CHANGE_GUIDE.md`
+
+### Требования к паролям
+
+- ✅ Минимум 12 символов
+- ✅ Хотя бы одна заглавная буква (A-Z)
+- ✅ Хотя бы одна строчная буква (a-z)
+- ✅ Хотя бы одна цифра (0-9)
+- ✅ Хотя бы один спецсимвол (!@#$%^&*()_+-=)
+- ❌ Не должен быть распространенным паролем
+
+**Примеры надежных паролей:**
+- `R0b0t!cs_Erp_2026_Secure`
+- `MyStr0ng!Password#99`
+- `Admin@Secure#Pass2026!`
+
+**Политика безопасности:** см. `docs/SECURITY_POLICY.md`
+
+---
+
 ## 📚 Полезные ссылки
 
 ### Официальные сайты:
@@ -804,6 +872,8 @@ npm run dev
 - **Схема базы данных:** docs/DATABASE_SCHEMA.md
 - **Безопасность PostgreSQL:** docs/POSTGRESQL_SECURITY_GUIDE.md
 - **План разработки MVP:** docs/MVP_PLAN.md
+- **Политика безопасности:** docs/SECURITY_POLICY.md
+- **Смена пароля:** docs/PASSWORD_CHANGE_GUIDE.md
 
 ---
 

@@ -7,7 +7,7 @@ async function main() {
   console.log('🌱 Начинаем заполнение базы данных...');
 
   // Создаем администратора
-  const adminPassword = await bcrypt.hash('admin123', 10);
+  const adminPassword = await bcrypt.hash('Admin@2026Secure!', 12);
   
   const admin = await prisma.user.upsert({
     where: { email: 'admin@robotics-erp.com' },
@@ -25,10 +25,10 @@ async function main() {
 
   console.log('✅ Создан администратор:', admin.email);
   console.log('📧 Email: admin@robotics-erp.com');
-  console.log('🔑 Пароль: admin123');
+  console.log('🔑 Пароль: Admin@2026Secure!');
 
   // Создаем тестового пользователя (менеджер по закупкам)
-  const managerPassword = await bcrypt.hash('manager123', 10);
+  const managerPassword = await bcrypt.hash('Manager@2026Secure!', 12);
   
   const manager = await prisma.user.upsert({
     where: { email: 'manager@robotics-erp.com' },
@@ -46,7 +46,7 @@ async function main() {
 
   console.log('✅ Создан менеджер по закупкам:', manager.email);
   console.log('📧 Email: manager@robotics-erp.com');
-  console.log('🔑 Пароль: manager123');
+  console.log('🔑 Пароль: Manager@2026Secure!');
 
   // Создаем тестовый проект
   const project = await prisma.project.upsert({
@@ -66,10 +66,11 @@ async function main() {
   console.log('\n📋 Данные для входа:');
   console.log('Администратор:');
   console.log('  Email: admin@robotics-erp.com');
-  console.log('  Пароль: admin123');
+  console.log('  Пароль: Admin@2026Secure!');
   console.log('\nМенеджер по закупкам:');
   console.log('  Email: manager@robotics-erp.com');
-  console.log('  Пароль: manager123');
+  console.log('  Пароль: Manager@2026Secure!');
+  console.log('\n⚠️  ВАЖНО: После первого входа рекомендуется сменить пароль!');
 }
 
 main()
