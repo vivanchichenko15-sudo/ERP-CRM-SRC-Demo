@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Bot, Users, Plus, Search, Filter, Edit, Trash2, Check, X, Shield, UserCheck, UserX } from 'lucide-react'
-import { useAuthStore } from '../store/authStore'
-import { api } from '../services/api'
+import { useAuthStore } from '../../store/authStore'
+import { api } from '../../services/api'
 
 interface User {
   id: string
