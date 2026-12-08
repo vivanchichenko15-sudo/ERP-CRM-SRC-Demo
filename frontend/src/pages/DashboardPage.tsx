@@ -1,7 +1,9 @@
+import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
-import { Bot, LogOut, Bell, User } from 'lucide-react'
+import { Bot, LogOut, Bell, User, Settings, Users, FolderKanban } from 'lucide-react'
 
 export default function DashboardPage() {
+  const navigate = useNavigate()
   const { user, logout } = useAuthStore()
 
   return (
@@ -32,7 +34,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="text-sm">
                   <p className="font-medium text-gray-900">{user?.firstName} {user?.lastName}</p>
-                  <p className="text-xs text-gray-500">{user?.email}</p>
+                  <p className="text-xs text-gray-500">{user?.role}</p>
                 </div>
               </div>
 
@@ -47,6 +49,31 @@ export default function DashboardPage() {
           </div>
         </div>
       </header>
+
+      {/* Admin Navigation */}
+      {user?.role === 'admin' && (
+        <div className="bg-blue-50 border-b border-blue-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div className="flex items-center gap-4">
+              <span className="text-sm font-medium text-blue-900">Админ-панель:</span>
+              <button
+                onClick={() => navigate('/admin/users')}
+                className="flex items-center gap-2 px-3 py-1.5 text-sm bg-white text-blue-700 rounded-lg hover:bg-blue-100 transition-colors border border-blue-200"
+              >
+                <Users className="w-4 h-4" />
+                Пользователи
+              </button>
+              <button
+                onClick={() => navigate('/admin/roles')}
+                className="flex items-center gap-2 px-3 py-1.5 text-sm bg-white text-blue-700 rounded-lg hover:bg-blue-100 transition-colors border border-blue-200"
+              >
+                <Settings className="w-4 h-4" />
+                Роли и права
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

@@ -4,6 +4,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
+import { RolesModule } from './roles/roles.module';
 import { ProjectsModule } from './projects/projects.module';
 import { RevisionsModule } from './revisions/revisions.module';
 import { NodesModule } from './nodes/nodes.module';
@@ -37,6 +38,7 @@ import { ImportModule } from './import/import.module';
     // Auth & Users
     AuthModule,
     UsersModule,
+    RolesModule,
 
     // Core entities
     ProjectsModule,
