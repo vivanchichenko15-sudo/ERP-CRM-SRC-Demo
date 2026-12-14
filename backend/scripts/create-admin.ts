@@ -31,7 +31,7 @@ async function main() {
 
     // Создаем нового администратора
     await prisma.user.create({
-       {
+      data: {
         email,
         password: hashedPassword,
         firstName,

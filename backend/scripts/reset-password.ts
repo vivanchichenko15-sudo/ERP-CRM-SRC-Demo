@@ -17,7 +17,7 @@ async function main() {
   try {
     await prisma.user.update({
       where: { email: 'admin@robotics-erp.com' },
-       { password: hashedPassword },
+      data: { password: hashedPassword },
     });
 
     console.log('✅ Пароль успешно сброшен!');
