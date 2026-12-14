@@ -1,7 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { ThrottlerModule } from '@nestjs/throttler';
 import { AppModule } from './app.module';
 import { HelmetMiddleware } from './common/middleware/helmet.middleware';
 import { SecurityLoggerMiddleware } from './common/middleware/security-logger.middleware';
