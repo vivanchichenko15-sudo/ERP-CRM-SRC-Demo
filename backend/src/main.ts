@@ -1,8 +1,8 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
-import { HelmetMiddleware } from './common/middleware/helmet.middleware';
 import { SecurityLoggerMiddleware } from './common/middleware/security-logger.middleware';
 
 async function bootstrap() {
@@ -16,7 +16,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
 
   // Security: Helmet middleware (HTTP headers protection)
-  app.use(new HelmetMiddleware().use);
+  app.use(helmet());
 
   // Security: Request logging
   app.use(new SecurityLoggerMiddleware().use);
@@ -50,7 +50,7 @@ async function bootstrap() {
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api/docs', app, document, {
+  SwaggerModule.setup('docs', app, document, {
     swaggerOptions: {
       persistAuthorization: true,
     },
