@@ -1,5 +1,10 @@
+import { config } from 'dotenv';
+import { resolve } from 'path';
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+
+// Загружаем переменные окружения из .env файла
+config({ path: resolve(__dirname, '../.env') });
 
 const prisma = new PrismaClient();
 
