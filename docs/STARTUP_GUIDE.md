@@ -11,7 +11,7 @@
 
 1. **Откройте папку проекта** в Проводнике Windows:
    ```
-   C:\Users\vivan\Documents\GitHub\ERP-CRM-SRC-Demo
+   C:\Users\user\Documents\GitHub\ERP-CRM-SRC-Demo
    ```
 
 2. **Дважды кликните** на файл `start-all.bat`
