@@ -11,9 +11,6 @@ async function bootstrap() {
     logger: ['error', 'warn', 'log', 'debug', 'verbose'],
   });
 
-  // Global prefix
-  app.setGlobalPrefix('api');
-
   // Security: Helmet middleware (HTTP headers protection)
   app.use(helmet());
 
@@ -37,7 +34,7 @@ async function bootstrap() {
     }),
   );
 
-  // Swagger
+  // Swagger - setup BEFORE global prefix
   const config = new DocumentBuilder()
     .setTitle('Robotics ERP API')
     .setDescription('API для системы управления закупками и производством роботов')
@@ -46,11 +43,14 @@ async function bootstrap() {
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('docs', app, document, {
+  SwaggerModule.setup('api/docs', app, document, {
     swaggerOptions: {
       persistAuthorization: true,
     },
   });
+
+  // Global prefix - setup AFTER Swagger
+  app.setGlobalPrefix('api');
 
   const port = process.env.PORT || 4000;
   await app.listen(port);
