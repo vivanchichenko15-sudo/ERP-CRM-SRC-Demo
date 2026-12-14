@@ -3,7 +3,6 @@ import { ValidationPipe, Logger } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
-import { SecurityLoggerMiddleware } from './common/middleware/security-logger.middleware';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -17,9 +16,6 @@ async function bootstrap() {
 
   // Security: Helmet middleware (HTTP headers protection)
   app.use(helmet());
-
-  // Security: Request logging
-  app.use(new SecurityLoggerMiddleware().use);
 
   // CORS
   app.enableCors({
