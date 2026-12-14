@@ -16,9 +16,23 @@ Robotics ERP - это система для управления закупка�
 
 ## 📚 Документация
 
+### Основное
 - [Схема базы данных](docs/DATABASE_SCHEMA.md)
 - [Гайд по безопасности PostgreSQL](docs/POSTGRESQL_SECURITY_GUIDE.md)
 - [План разработки MVP](docs/MVP_PLAN.md)
+- [Переработка проекта](docs/PROJECT_REFACTORING.md)
+
+### Инструкции для пользователей
+- [Инструкция по развертыванию на Windows](docs/WINDOWS_SETUP_GUIDE.md)
+- [Смена пароля администратора](docs/PASSWORD_CHANGE_GUIDE.md)
+- [Вводная инструкция по Swagger](docs/SWAGGER_GUIDE.md)
+
+### Безопасность
+- [Политика безопасности](docs/SECURITY_POLICY.md)
+- [Управление паролями](docs/PASSWORD_MANAGEMENT.md)
+
+### Администрирование
+- [Руководство по админ-панели](docs/ADMIN_PANEL_GUIDE.md)
 
 ## 🚀 Быстрый старт
 

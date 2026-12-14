@@ -1,131 +1,162 @@
-# 🚀 Быстрый старт Robotics ERP
+# 🚀 Быстрый старт - Шпаргалка
 
-## Запуск системы (2 минуты)
+## 📋 Ежедневный запуск системы
 
-### Вариант 1: Автоматический запуск (рекомендуется)
+### 1. Запуск Backend
 
-**Просто дважды кликните на файл:**
+Откройте **Node.js Command Prompt** и выполните:
 
-```
-start-all.bat
-```
-
-**Что произойдет:**
-- ✅ Проверит и запустит PostgreSQL
-- ✅ Запустит Backend сервер (порт 4000)
-- ✅ Запустит Frontend сервер (порт 3000)
-- ✅ Откроет браузер на http://localhost:3000
-
----
-
-### Вариант 2: Ручной запуск
-
-**Шаг 1: Запустите Backend**
-```
-Дважды кликните: start-backend.bat
-```
-
-**Шаг 2: Запустите Frontend**
-```
-Дважды кликните: start-frontend.bat
-```
-
-**Шаг 3: Откройте браузер**
-```
-http://localhost:3000
-```
-
----
-
-## Остановка системы
-
-**Просто дважды кликните на файл:**
-
-```
-stop-all.bat
-```
-
----
-
-## Вход в систему
-
-**Email:** `admin@robotics-erp.com`  
-**Пароль:** `Admin@2026Secure!`
-
----
-
-## Полезные ссылки
-
-- **Frontend:** http://localhost:3000
-- **Backend API:** http://localhost:4000
-- **Swagger Docs:** http://localhost:4000/api/docs
-
----
-
-## Документация
-
-- [📖 Полная инструкция по запуску](docs/STARTUP_GUIDE.md)
-- [🔐 Политика безопасности](docs/SECURITY_POLICY.md)
-- [🎛️ Руководство по админ-панели](docs/ADMIN_PANEL_GUIDE.md)
-- [🗺️ Roadmap развития](docs/ROADMAP.md)
-
----
-
-## Создание ярлыков на рабочем столе
-
-1. **Правой кнопкой на рабочем столе** → **Создать** → **Ярлык**
-2. В поле "Расположение" введите:
-   ```
-   C:\Users\vivan\Documents\GitHub\ERP-CRM-SRC-Demo\start-all.bat
-   ```
-3. Нажмите **Далее**
-4. Введите имя: **Запустить Robotics ERP**
-5. Нажмите **Готово**
-
-Теперь можете запускать систему одним кликом! 🎯
-
----
-
-## Автозапуск при загрузке Windows (опционально)
-
-1. Нажмите **Win + R**
-2. Введите: `shell:startup`
-3. Нажмите **Enter**
-4. Скопируйте ярлык `start-all.bat` в открывшуюся папку
-
-Теперь система будет запускаться автоматически при загрузке Windows! 🚀
-
----
-
-## 🔑 Сброс пароля администратора
-
-**Забыли пароль? Просто дважды кликните:**
-
-```
-reset-admin-password.bat
-```
-
-**Новые данные для входа:**
-- **Email:** `admin@robotics-erp.com`
-- **Пароль:** `Admin@2026Secure!`
-
----
-
-## Решение проблем
-
-### PostgreSQL не запущен?
-```
-Win + R → services.msc → Найти postgresql-x64-17 → Запустить
-```
-
-### Порт занят?
 ```cmd
-netstat -ano | findstr :4000
-taskkill /PID <PID> /F
+cd C:\Users\vivan\Documents\GitHub\ERP-CRM-SRC-Demo\backend
+npm run start:dev
 ```
 
-### Подробная инструкция
-См. [docs/STARTUP_GUIDE.md](docs/STARTUP_GUIDE.md)
+Дождитесь сообщения:
+```
+🚀 Application is running on: http://localhost:4000
+📚 Swagger documentation: http://localhost:4000/api/docs
+```
+
+### 2. Запуск Frontend
+
+Откройте **НОВОЕ окно Node.js Command Prompt** и выполните:
+
+```cmd
+cd C:\Users\vivan\Documents\GitHub\ERP-CRM-SRC-Demo\frontend
+npm run dev
+```
+
+Дождитесь сообщения:
+```
+➜  Local:   http://localhost:3000/
+```
+
+### 3. Открытие приложения
+
+Откройте браузер: **http://localhost:3000**
+
+**Данные для входа:**
+- Email: `admin@robotics-erp.com`
+- Пароль: `Admin@2026Secure!`
+
+---
+
+## 🔐 Смена пароля администратора
+
+```cmd
+cd C:\Users\vivan\Documents\GitHub\ERP-CRM-SRC-Demo\backend
+npx ts-node scripts/reset-admin.ts
+```
+
+Новый пароль: `Admin@2026Secure!`
+
+---
+
+## 📚 Полезные ссылки
+
+| Ресурс | URL |
+|--------|-----|
+| **Приложение** | http://localhost:3000 |
+| **Swagger API** | http://localhost:4000/api/docs |
+| **Backend** | http://localhost:4000 |
+
+---
+
+## 🛠️ Частые команды
+
+### Backend
+
+```cmd
+# Запуск
+npm run start:dev
+
+# Остановка
+Ctrl + C
+
+# Установка зависимостей
+npm install
+
+# Сброс пароля
+npx ts-node scripts/reset-admin.ts
+
+# Проверка БД
+npx ts-node scripts/check-db.ts
+```
+
+### Frontend
+
+```cmd
+# Запуск
+npm run dev
+
+# Остановка
+Ctrl + C
+
+# Установка зависимостей
+npm install
+```
+
+### Git
+
+```cmd
+# Публикация изменений
+# Нажмите кнопку "Опубликовать на GitHub" в среде разработки
+
+# Получение изменений
+# В GitHub Desktop: Pull origin
+```
+
+---
+
+## 🔧 Решение проблем
+
+### Порт 4000 занят
+
+```cmd
+# Найти процесс
+netstat -ano | findstr :4000
+
+# Завершить процесс (замените PID)
+taskkill /PID <номер> /F
+```
+
+### Ошибки компиляции
+
+```cmd
+# Переустановить зависимости
+cd backend
+rm -rf node_modules
+npm install
+```
+
+### Backend не запускается
+
+1. Проверьте, что PostgreSQL запущен
+2. Проверьте файл `backend/.env`
+3. Проверьте логи в консоли
+
+---
+
+## 📖 Документация
+
+| Документ | Описание |
+|----------|----------|
+| [WINDOWS_SETUP_GUIDE.md](docs/WINDOWS_SETUP_GUIDE.md) | Полная инструкция по развертыванию |
+| [PASSWORD_CHANGE_GUIDE.md](docs/PASSWORD_CHANGE_GUIDE.md) | Смена пароля администратора |
+| [SWAGGER_GUIDE.md](docs/SWAGGER_GUIDE.md) | Инструкция по Swagger API |
+| [ADMIN_PANEL_GUIDE.md](docs/ADMIN_PANEL_GUIDE.md) | Руководство по админ-панели |
+| [PROJECT_REFACTORING.md](docs/PROJECT_REFACTORING.md) | Описание переработки проекта |
+
+---
+
+## ✅ Чек-лист запуска
+
+- [ ] PostgreSQL запущен
+- [ ] Backend запущен (порт 4000)
+- [ ] Frontend запущен (порт 3000)
+- [ ] Swagger открывается: http://localhost:4000/api/docs
+- [ ] Приложение открывается: http://localhost:3000
+- [ ] Вход работает: admin@robotics-erp.com / Admin@2026Secure!
 
 ---
 
