@@ -57,7 +57,7 @@ PostgreSQL должен быть запущен как служба Windows.
 1. Откройте **Node.js command prompt**
 2. Выполните команды:
    ```cmd
-   cd C:\Users\vivan\Documents\GitHub\ERP-CRM-SRC-Demo\backend
+   cd C:\Users\user\Documents\GitHub\ERP-CRM-SRC-Demo\backend
    npm run start:dev
    ```
 3. Дождитесь сообщения: `🚀 Application is running on: http://localhost:4000`
@@ -75,7 +75,7 @@ PostgreSQL должен быть запущен как служба Windows.
 1. Откройте **НОВОЕ окно Node.js command prompt**
 2. Выполните команды:
    ```cmd
-   cd C:\Users\vivan\Documents\GitHub\ERP-CRM-SRC-Demo\frontend
+   cd C:\Users\user\Documents\GitHub\ERP-CRM-SRC-Demo\frontend
    npm run dev
    ```
 3. Дождитесь сообщения: `➜  Local:   http://localhost:3000/`
