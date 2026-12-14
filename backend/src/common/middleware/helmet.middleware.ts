@@ -27,13 +27,13 @@ export class HelmetMiddleware implements NestMiddleware {
       crossOriginResourcePolicy: { policy: 'cross-origin' },
       
       // Защита от MIME type sniffing
-      noSniff: {},
+      noSniff: true,
       
       // Referrer Policy
       referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
       
       // XSS Filter
-      xssFilter: {},
+      xssFilter: true,
       
       // Frameguard (защита от clickjacking)
       frameguard: { action: 'deny' },
@@ -49,10 +49,10 @@ export class HelmetMiddleware implements NestMiddleware {
       dnsPrefetchControl: { allow: false },
       
       // Hide X-Powered-By
-      hidePoweredBy: {},
+      hidePoweredBy: true,
       
       // IE No Open
-      ieNoOpen: {},
+      ieNoOpen: true,
     });
   }
 
