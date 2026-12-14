@@ -8,6 +8,7 @@ export default function LoginPage() {
   const [isLogin, setIsLogin] = useState(true)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [error, setError] = useState('')
@@ -28,7 +29,13 @@ export default function LoginPage() {
         setAuth(user, access_token)
         navigate('/')
       } else {
-        // Регистрация
+        // Регистрация - проверка совпадения паролей
+        if (password !== confirmPassword) {
+          setError('Пароли не совпадают')
+          setLoading(false)
+          return
+        }
+        
         const response = await api.post('/api/auth/register', {
           email,
           password,
@@ -112,6 +119,22 @@ export default function LoginPage() {
               minLength={6}
             />
           </div>
+
+          {!isLogin && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Подтвердите пароль
+              </label>
+              <input
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                required
+                minLength={6}
+              />
+            </div>
+          )}
 
           {error && (
             <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">

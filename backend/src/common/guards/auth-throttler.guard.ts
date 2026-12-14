@@ -6,7 +6,7 @@ import { Request } from 'express';
 export class AuthThrottlerGuard extends ThrottlerGuard {
   protected async getTracker(req: Request): Promise<string> {
     // Используем IP адрес как трекер
-    return req.ips.length ? req.ips[0] : req.ip;
+    return req.ips.length ? req.ips[0] : (req.ip || 'unknown');
   }
 
   protected async throwThrottlingException(): Promise<void> {

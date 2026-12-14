@@ -6,7 +6,8 @@ export class SecurityLoggerMiddleware implements NestMiddleware {
   private readonly logger = new Logger('SecurityLogger');
 
   use(req: Request, res: Response, next: NextFunction) {
-    const { method, originalUrl, ip, userAgent } = req;
+    const { method, originalUrl, ip } = req;
+    const userAgent = req.headers['user-agent'] || 'unknown';
     const startTime = Date.now();
 
     // Логируем начало запроса
