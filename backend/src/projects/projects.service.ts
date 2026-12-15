@@ -8,8 +8,22 @@ export class ProjectsService {
   async findAll() {
     return this.prisma.project.findMany({
       include: {
-        revisions: true,
-        nodes: true,
+        responsibleUser: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+          },
+        },
+        models: {
+          select: {
+            id: true,
+            name: true,
+            code: true,
+            status: true,
+          },
+        },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -19,14 +33,26 @@ export class ProjectsService {
     const project = await this.prisma.project.findUnique({
       where: { id },
       include: {
-        revisions: true,
-        nodes: {
+        responsibleUser: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+          },
+        },
+        models: {
           include: {
-            nodeItems: {
+            nodes: {
               include: {
-                item: true,
+                subnodes: {
+                  include: {
+                    items: true,
+                  },
+                },
               },
             },
+            waves: true,
           },
         },
       },
@@ -39,20 +65,56 @@ export class ProjectsService {
     return project;
   }
 
-  async create(data: { name: string; code: string; description?: string }) {
+  async create( { name: string; code: string; description?: string; responsibleUserId?: string; deadlineDate?: Date }) {
     return this.prisma.project.create({
       data,
+      include: {
+        responsibleUser: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+          },
+        },
+      },
     });
   }
 
-  async update(id: string, data: Partial<{ name: string; code: string; description: string; status: string }>) {
+  async update(id: string,  Partial<{ name: string; code: string; description: string; status: string; responsibleUserId: string; deadlineDate: Date }>) {
+    const project = await this.prisma.project.findUnique({
+      where: { id },
+    });
+
+    if (!project) {
+      throw new NotFoundException('Проект не найден');
+    }
+
     return this.prisma.project.update({
       where: { id },
       data,
+      include: {
+        responsibleUser: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+          },
+        },
+      },
     });
   }
 
   async remove(id: string) {
+    const project = await this.prisma.project.findUnique({
+      where: { id },
+    });
+
+    if (!project) {
+      throw new NotFoundException('Проект не найден');
+    }
+
     return this.prisma.project.delete({
       where: { id },
     });

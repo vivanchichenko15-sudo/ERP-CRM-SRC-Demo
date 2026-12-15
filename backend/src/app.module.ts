@@ -6,16 +6,16 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { RolesModule } from './roles/roles.module';
 import { ProjectsModule } from './projects/projects.module';
-import { RevisionsModule } from './revisions/revisions.module';
+import { ModelsModule } from './models/models.module';
 import { NodesModule } from './nodes/nodes.module';
+import { SubnodesModule } from './subnodes/subnodes.module';
 import { ItemsModule } from './items/items.module';
 import { SuppliersModule } from './suppliers/suppliers.module';
 import { WavesModule } from './waves/waves.module';
-import { PurchaseOrdersModule } from './purchase-orders/purchase-orders.module';
 import { QuotationsModule } from './quotations/quotations.module';
-import { ProductionPlansModule } from './production-plans/production-plans.module';
+import { PurchaseOrdersModule } from './purchase-orders/purchase-orders.module';
+import { DeliveryBatchesModule } from './delivery-batches/delivery-batches.module';
 import { NotificationsModule } from './notifications/notifications.module';
-import { DefectsModule } from './defects/defects.module';
 import { ImportModule } from './import/import.module';
 
 @Module({
@@ -40,24 +40,22 @@ import { ImportModule } from './import/import.module';
     UsersModule,
     RolesModule,
 
-    // Core entities
+    // Структура продукта
     ProjectsModule,
-    RevisionsModule,
+    ModelsModule,
     NodesModule,
+    SubnodesModule,
     ItemsModule,
 
-    // Procurement
+    // Цепочка закупок
     SuppliersModule,
     WavesModule,
-    PurchaseOrdersModule,
     QuotationsModule,
+    PurchaseOrdersModule,
+    DeliveryBatchesModule,
 
-    // Production
-    ProductionPlansModule,
-
-    // Support
+    // Поддержка
     NotificationsModule,
-    DefectsModule,
     ImportModule,
   ],
 })

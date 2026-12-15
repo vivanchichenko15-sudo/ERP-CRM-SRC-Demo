@@ -20,30 +20,31 @@ export class ProjectsController {
   @Get(':id')
   @ApiOperation({ summary: 'Получить проект по ID' })
   @ApiResponse({ status: 200, description: 'Проект' })
+  @ApiResponse({ status: 404, description: 'Проект не найден' })
   async findOne(@Param('id') id: string) {
     return this.projectsService.findOne(id);
   }
 
   @Post()
-  @ApiOperation({ summary: 'Создать проект' })
+  @ApiOperation({ summary: 'Создать новый проект' })
   @ApiResponse({ status: 201, description: 'Проект создан' })
-  async create(@Body() data: { name: string; code: string; description?: string }) {
+  @ApiResponse({ status: 400, description: 'Невалидные данные' })
+  async create(@Body()  { name: string; code: string; description?: string; responsibleUserId?: string; deadlineDate?: Date }) {
     return this.projectsService.create(data);
   }
 
   @Put(':id')
   @ApiOperation({ summary: 'Обновить проект' })
   @ApiResponse({ status: 200, description: 'Проект обновлен' })
-  async update(
-    @Param('id') id: string,
-    @Body() data: Partial<{ name: string; code: string; description: string; status: string }>
-  ) {
+  @ApiResponse({ status: 404, description: 'Проект не найден' })
+  async update(@Param('id') id: string, @Body()  Partial<{ name: string; code: string; description: string; status: string; responsibleUserId: string; deadlineDate: Date }>) {
     return this.projectsService.update(id, data);
   }
 
   @Delete(':id')
   @ApiOperation({ summary: 'Удалить проект' })
   @ApiResponse({ status: 200, description: 'Проект удален' })
+  @ApiResponse({ status: 404, description: 'Проект не найден' })
   async remove(@Param('id') id: string) {
     return this.projectsService.remove(id);
   }
