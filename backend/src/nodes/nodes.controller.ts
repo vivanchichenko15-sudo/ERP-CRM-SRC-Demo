@@ -1,0 +1,52 @@
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import { NodesService } from './nodes.service';
+
+@ApiTags('nodes')
+@ApiBearerAuth()
+@UseGuards(AuthGuard('jwt'))
+@Controller('nodes')
+export class NodesController {
+  constructor(private nodesService: NodesService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Получить все узлы' })
+  @ApiQuery({ name: 'modelId', required: false, description: 'Фильтр по модели' })
+  @ApiResponse({ status: 200, description: 'Список узлов' })
+  async findAll(@Query('modelId') modelId?: string) {
+    return this.nodesService.findAll(modelId);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Получить узел по ID' })
+  @ApiResponse({ status: 200, description: 'Узел' })
+  @ApiResponse({ status: 404, description: 'Узел не найден' })
+  async findOne(@Param('id') id: string) {
+    return this.nodesService.findOne(id);
+  }
+
+  @Post()
+  @ApiOperation({ summary: 'Создать новый узел' })
+  @ApiResponse({ status: 201, description: 'Узел создан' })
+  @ApiResponse({ status: 400, description: 'Невалидные данные' })
+  async create(@Body()  { modelId: string; name: string; description?: string }) {
+    return this.nodesService.create(data);
+  }
+
+  @Put(':id')
+  @ApiOperation({ summary: 'Обновить узел' })
+  @ApiResponse({ status: 200, description: 'Узел обновлен' })
+  @ApiResponse({ status: 404, description: 'Узел не найден' })
+  async update(@Param('id') id: string, @Body()  Partial<{ name: string; description: string }>) {
+    return this.nodesService.update(id, data);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Удалить узел' })
+  @ApiResponse({ status: 200, description: 'Узел удален' })
+  @ApiResponse({ status: 404, description: 'Узел не найден' })
+  async remove(@Param('id') id: string) {
+    return this.nodesService.remove(id);
+  }
+}
