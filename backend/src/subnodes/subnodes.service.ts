@@ -52,7 +52,7 @@ export class SubnodesService {
     return subnode;
   }
 
-  async create( { nodeId: string; plmCode: string; plmName: string }) {
+  async create(data: { nodeId: string; plmCode: string; plmName: string }) {
     return this.prisma.subnode.create({
       data,
       include: {
@@ -66,7 +66,7 @@ export class SubnodesService {
     });
   }
 
-  async update(id: string,  Partial<{ plmCode: string; plmName: string }>) {
+  async update(id: string, data: Partial<{ plmCode: string; plmName: string }>) {
     const subnode = await this.prisma.subnode.findUnique({
       where: { id },
     });

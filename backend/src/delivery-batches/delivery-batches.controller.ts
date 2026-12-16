@@ -30,7 +30,7 @@ export class DeliveryBatchesController {
   @ApiOperation({ summary: 'Создать новый батч' })
   @ApiResponse({ status: 201, description: 'Батч создан' })
   @ApiResponse({ status: 400, description: 'Невалидные данные' })
-  async create(@Body()  { purchaseOrderId: string; batchNumber: number; batchDate?: Date; status?: string; trackingNumber?: string; totalItems?: number; notes?: string }) {
+  async create(@Body() data: { purchaseOrderId: string; batchNumber: number; batchDate?: Date; status?: string; trackingNumber?: string; totalItems?: number; notes?: string }) {
     return this.deliveryBatchesService.create(data);
   }
 
@@ -38,7 +38,7 @@ export class DeliveryBatchesController {
   @ApiOperation({ summary: 'Обновить батч' })
   @ApiResponse({ status: 200, description: 'Батч обновлен' })
   @ApiResponse({ status: 404, description: 'Батч не найден' })
-  async update(@Param('id') id: string, @Body()  Partial<{ batchDate: Date; status: string; trackingNumber: string; totalItems: number; receivedItems: number; notes: string }>) {
+  async update(@Param('id') id: string, @Body() data: Partial<{ batchDate: Date; status: string; trackingNumber: string; totalItems: number; receivedItems: number; notes: string }>) {
     return this.deliveryBatchesService.update(id, data);
   }
 
@@ -56,7 +56,7 @@ export class DeliveryBatchesController {
   @ApiResponse({ status: 404, description: 'Батч не найден' })
   async addBatchItem(
     @Param('id') id: string,
-    @Body()  { itemId: string; quantityExpected: number; quantityReceived?: number; status?: string; receivedDate?: Date; notes?: string }
+    @Body() data: { itemId: string; quantityExpected: number; quantityReceived?: number; status?: string; receivedDate?: Date; notes?: string }
   ) {
     return this.deliveryBatchesService.addBatchItem(id, data);
   }
@@ -67,7 +67,7 @@ export class DeliveryBatchesController {
   @ApiResponse({ status: 404, description: 'Элемент не найден' })
   async updateBatchItem(
     @Param('itemId') itemId: string,
-    @Body()  Partial<{ quantityReceived: number; status: string; receivedDate: Date; notes: string }>
+    @Body() data: Partial<{ quantityReceived: number; status: string; receivedDate: Date; notes: string }>
   ) {
     return this.deliveryBatchesService.updateBatchItem(itemId, data);
   }

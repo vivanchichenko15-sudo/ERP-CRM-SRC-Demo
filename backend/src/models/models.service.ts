@@ -68,7 +68,7 @@ export class ModelsService {
     return model;
   }
 
-  async create( { projectId: string; name: string; code: string; description?: string; deadlineDate?: Date }) {
+  async create(data: { projectId: string; name: string; code: string; description?: string; deadlineDate?: Date }) {
     return this.prisma.model.create({
       data,
       include: {
@@ -83,7 +83,7 @@ export class ModelsService {
     });
   }
 
-  async update(id: string,  Partial<{ name: string; code: string; description: string; status: string; deadlineDate: Date }>) {
+  async update(id: string, data: Partial<{ name: string; code: string; description: string; status: string; deadlineDate: Date }>) {
     const model = await this.prisma.model.findUnique({
       where: { id },
     });

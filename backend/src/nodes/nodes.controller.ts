@@ -30,7 +30,7 @@ export class NodesController {
   @ApiOperation({ summary: 'Создать новый узел' })
   @ApiResponse({ status: 201, description: 'Узел создан' })
   @ApiResponse({ status: 400, description: 'Невалидные данные' })
-  async create(@Body()  { modelId: string; name: string; description?: string }) {
+  async create(@Body() data: { modelId: string; name: string; description?: string }) {
     return this.nodesService.create(data);
   }
 
@@ -38,7 +38,7 @@ export class NodesController {
   @ApiOperation({ summary: 'Обновить узел' })
   @ApiResponse({ status: 200, description: 'Узел обновлен' })
   @ApiResponse({ status: 404, description: 'Узел не найден' })
-  async update(@Param('id') id: string, @Body()  Partial<{ name: string; description: string }>) {
+  async update(@Param('id') id: string, @Body() data: Partial<{ name: string; description: string }>) {
     return this.nodesService.update(id, data);
   }
 

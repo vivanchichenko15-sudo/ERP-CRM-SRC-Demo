@@ -30,7 +30,7 @@ export class WavesController {
   @ApiOperation({ summary: 'Создать новую волну' })
   @ApiResponse({ status: 201, description: 'Волна создана' })
   @ApiResponse({ status: 400, description: 'Невалидные данные' })
-  async create(@Body()  { modelId: string; waveNumber: number; instancesCount: number; status?: string }) {
+  async create(@Body() data: { modelId: string; waveNumber: number; instancesCount: number; status?: string }) {
     return this.wavesService.create(data);
   }
 
@@ -38,7 +38,7 @@ export class WavesController {
   @ApiOperation({ summary: 'Обновить волну' })
   @ApiResponse({ status: 200, description: 'Волна обновлена' })
   @ApiResponse({ status: 404, description: 'Волна не найдена' })
-  async update(@Param('id') id: string, @Body()  Partial<{ instancesCount: number; status: string }>) {
+  async update(@Param('id') id: string, @Body() data: Partial<{ instancesCount: number; status: string }>) {
     return this.wavesService.update(id, data);
   }
 

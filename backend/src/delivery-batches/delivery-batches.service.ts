@@ -58,7 +58,7 @@ export class DeliveryBatchesService {
     return batch;
   }
 
-  async create( { purchaseOrderId: string; batchNumber: number; batchDate?: Date; status?: string; trackingNumber?: string; totalItems?: number; notes?: string }) {
+  async create(data: { purchaseOrderId: string; batchNumber: number; batchDate?: Date; status?: string; trackingNumber?: string; totalItems?: number; notes?: string }) {
     return this.prisma.deliveryBatch.create({
       data,
       include: {
@@ -72,7 +72,7 @@ export class DeliveryBatchesService {
     });
   }
 
-  async update(id: string,  Partial<{ batchDate: Date; status: string; trackingNumber: string; totalItems: number; receivedItems: number; notes: string }>) {
+  async update(id: string, data: Partial<{ batchDate: Date; status: string; trackingNumber: string; totalItems: number; receivedItems: number; notes: string }>) {
     const batch = await this.prisma.deliveryBatch.findUnique({
       where: { id },
     });
@@ -109,7 +109,7 @@ export class DeliveryBatchesService {
     });
   }
 
-  async addBatchItem(batchId: string,  { itemId: string; quantityExpected: number; quantityReceived?: number; status?: string; receivedDate?: Date; notes?: string }) {
+  async addBatchItem(batchId: string, data: { itemId: string; quantityExpected: number; quantityReceived?: number; status?: string; receivedDate?: Date; notes?: string }) {
     const batch = await this.prisma.deliveryBatch.findUnique({
       where: { id: batchId },
     });
@@ -119,7 +119,7 @@ export class DeliveryBatchesService {
     }
 
     const batchItem = await this.prisma.batchItem.create({
-       {
+      data: {
         batchId,
         ...data,
       },
@@ -134,7 +134,7 @@ export class DeliveryBatchesService {
     return batchItem;
   }
 
-  async updateBatchItem(batchItemId: string,  Partial<{ quantityReceived: number; status: string; receivedDate: Date; notes: string }>) {
+  async updateBatchItem(batchItemId: string, data: Partial<{ quantityReceived: number; status: string; receivedDate: Date; notes: string }>) {
     const batchItem = await this.prisma.batchItem.findUnique({
       where: { id: batchItemId },
     });
@@ -169,7 +169,7 @@ export class DeliveryBatchesService {
 
     await this.prisma.deliveryBatch.update({
       where: { id: batchId },
-       { 
+      data: { 
         totalItems,
         receivedItems,
       },
