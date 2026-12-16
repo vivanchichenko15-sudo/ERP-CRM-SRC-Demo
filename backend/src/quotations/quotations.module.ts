@@ -1,4 +1,10 @@
 import { Module } from '@nestjs/common';
+import { QuotationsService } from './quotations.service';
+import { QuotationsController } from './quotations.controller';
 
-@Module({})
+@Module({
+  controllers: [QuotationsController],
+  providers: [QuotationsService],
+  exports: [QuotationsService],
+})
 export class QuotationsModule {}

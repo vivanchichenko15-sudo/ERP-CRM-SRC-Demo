@@ -16,7 +16,7 @@ import { QuotationsModule } from './quotations/quotations.module';
 import { PurchaseOrdersModule } from './purchase-orders/purchase-orders.module';
 import { DeliveryBatchesModule } from './delivery-batches/delivery-batches.module';
 import { NotificationsModule } from './notifications/notifications.module';
-import { ImportModule } from './import/import.module';
+// import { ImportModule } from './import/import.module'; // Временно отключен - использует старую структуру БД
 
 @Module({
   imports: [
@@ -56,7 +56,7 @@ import { ImportModule } from './import/import.module';
 
     // Поддержка
     NotificationsModule,
-    ImportModule,
+    // ImportModule, // Временно отключен - использует старую структуру БД
   ],
 })
 export class AppModule {}
