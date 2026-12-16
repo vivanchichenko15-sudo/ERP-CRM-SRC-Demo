@@ -30,7 +30,7 @@ export class SubnodesController {
   @ApiOperation({ summary: 'Создать новую подсборку' })
   @ApiResponse({ status: 201, description: 'Подсборка создана' })
   @ApiResponse({ status: 400, description: 'Невалидные данные' })
-  async create(@Body()  { nodeId: string; plmCode: string; plmName: string }) {
+  async create(@Body() data: { nodeId: string; plmCode: string; plmName: string }) {
     return this.subnodesService.create(data);
   }
 
@@ -38,7 +38,7 @@ export class SubnodesController {
   @ApiOperation({ summary: 'Обновить подсборку' })
   @ApiResponse({ status: 200, description: 'Подсборка обновлена' })
   @ApiResponse({ status: 404, description: 'Подсборка не найдена' })
-  async update(@Param('id') id: string, @Body()  Partial<{ plmCode: string; plmName: string }>) {
+  async update(@Param('id') id: string, @Body() data: Partial<{ plmCode: string; plmName: string }>) {
     return this.subnodesService.update(id, data);
   }
 

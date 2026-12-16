@@ -29,7 +29,7 @@ export class ProjectsController {
   @ApiOperation({ summary: 'Создать новый проект' })
   @ApiResponse({ status: 201, description: 'Проект создан' })
   @ApiResponse({ status: 400, description: 'Невалидные данные' })
-  async create(@Body()  { name: string; code: string; description?: string; responsibleUserId?: string; deadlineDate?: Date }) {
+  async create(@Body() data: { name: string; code: string; description?: string; responsibleUserId?: string; deadlineDate?: Date }) {
     return this.projectsService.create(data);
   }
 
@@ -37,7 +37,7 @@ export class ProjectsController {
   @ApiOperation({ summary: 'Обновить проект' })
   @ApiResponse({ status: 200, description: 'Проект обновлен' })
   @ApiResponse({ status: 404, description: 'Проект не найден' })
-  async update(@Param('id') id: string, @Body()  Partial<{ name: string; code: string; description: string; status: string; responsibleUserId: string; deadlineDate: Date }>) {
+  async update(@Param('id') id: string, @Body() data: Partial<{ name: string; code: string; description: string; status: string; responsibleUserId: string; deadlineDate: Date }>) {
     return this.projectsService.update(id, data);
   }
 

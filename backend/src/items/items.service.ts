@@ -109,7 +109,7 @@ export class ItemsService {
     return item;
   }
 
-  async create( { subnodeId: string; decimalNumber: string; name: string; revision?: string; material?: string; finish?: string; quantityPerInstance?: number; quantityPerNode?: number; itemType?: string; status?: string }) {
+  async create(data: { subnodeId: string; decimalNumber: string; name: string; revision?: string; material?: string; finish?: string; quantityPerInstance?: number; quantityPerNode?: number; itemType?: string; status?: string }) {
     return this.prisma.item.create({
       data,
       include: {
@@ -124,7 +124,7 @@ export class ItemsService {
     });
   }
 
-  async update(id: string,  Partial<{ decimalNumber: string; name: string; revision: string; material: string; finish: string; quantityPerInstance: number; quantityPerNode: number; itemType: string; status: string }>) {
+  async update(id: string, data: Partial<{ decimalNumber: string; name: string; revision: string; material: string; finish: string; quantityPerInstance: number; quantityPerNode: number; itemType: string; status: string }>) {
     const item = await this.prisma.item.findUnique({
       where: { id },
     });
@@ -136,7 +136,7 @@ export class ItemsService {
     // Если изменилась ревизия, создаем запись в истории
     if (data.revision && data.revision !== item.revision) {
       await this.prisma.itemRevision.create({
-         {
+        data: {
           itemId: id,
           oldRevision: item.revision,
           newRevision: data.revision,

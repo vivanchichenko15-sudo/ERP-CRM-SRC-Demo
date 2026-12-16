@@ -30,7 +30,7 @@ export class ModelsController {
   @ApiOperation({ summary: 'Создать новую модель' })
   @ApiResponse({ status: 201, description: 'Модель создана' })
   @ApiResponse({ status: 400, description: 'Невалидные данные' })
-  async create(@Body()  { projectId: string; name: string; code: string; description?: string; deadlineDate?: Date }) {
+  async create(@Body() data: { projectId: string; name: string; code: string; description?: string; deadlineDate?: Date }) {
     return this.modelsService.create(data);
   }
 
@@ -38,7 +38,7 @@ export class ModelsController {
   @ApiOperation({ summary: 'Обновить модель' })
   @ApiResponse({ status: 200, description: 'Модель обновлена' })
   @ApiResponse({ status: 404, description: 'Модель не найдена' })
-  async update(@Param('id') id: string, @Body()  Partial<{ name: string; code: string; description: string; status: string; deadlineDate: Date }>) {
+  async update(@Param('id') id: string, @Body() data: Partial<{ name: string; code: string; description: string; status: string; deadlineDate: Date }>) {
     return this.modelsService.update(id, data);
   }
 

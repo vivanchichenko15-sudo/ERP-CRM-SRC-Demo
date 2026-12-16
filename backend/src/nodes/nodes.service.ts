@@ -56,7 +56,7 @@ export class NodesService {
     return node;
   }
 
-  async create( { modelId: string; name: string; description?: string }) {
+  async create(data: { modelId: string; name: string; description?: string }) {
     return this.prisma.node.create({
       data,
       include: {
@@ -71,7 +71,7 @@ export class NodesService {
     });
   }
 
-  async update(id: string,  Partial<{ name: string; description: string }>) {
+  async update(id: string, data: Partial<{ name: string; description: string }>) {
     const node = await this.prisma.node.findUnique({
       where: { id },
     });

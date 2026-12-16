@@ -68,7 +68,7 @@ export class WavesService {
     return wave;
   }
 
-  async create( { modelId: string; waveNumber: number; instancesCount: number; status?: string }) {
+  async create(data: { modelId: string; waveNumber: number; instancesCount: number; status?: string }) {
     return this.prisma.wave.create({
       data,
       include: {
@@ -83,7 +83,7 @@ export class WavesService {
     });
   }
 
-  async update(id: string,  Partial<{ instancesCount: number; status: string }>) {
+  async update(id: string, data: Partial<{ instancesCount: number; status: string }>) {
     const wave = await this.prisma.wave.findUnique({
       where: { id },
     });
